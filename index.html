@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MegaGym</title>
+<meta name="claude:search" content="MegaGym é um app de check-in de treino para um grupo de amigos, no estilo dos apps de desafio fitness. A pessoa escolhe a modalidade, tira uma foto na hora pela câmera do celular, informa o tempo e vê a estimativa de calorias. Tem feed do grupo, ranking mensal e perfil, em tema escuro com destaque verde-limão. Sem banco configurado, roda em modo teste salvando tudo no próprio aparelho.">
+<meta name="description" content="Check-in de treino com os amigos: escolha a modalidade, tire a foto na hora e marque o tempo.">
+<meta name="theme-color" content="#0F1110">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23C8F53C'/%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='%2310130A' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0F1110; --surface:#1A1D1B; --surface-2:#242825; --line:#2A2F2B; --border:#3A403B;
+  --text:#F3F5F0; --muted:#A3AAA2; --accent:#C8F53C; --accent-soft:#232E0D; --on-accent:#10130A; --alert:#FFA08C;
+  --display:'Space Grotesk',system-ui,sans-serif; --body:Inter,system-ui,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--text);font-family:var(--body);font-size:15px;line-height:20px;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+h1,h2,p,ul,ol{margin:0;padding:0}
+ul,ol{list-style:none}
+img{max-width:100%}
+[hidden]{display:none!important}
+#app{height:100%;max-width:480px;margin:0 auto;display:flex;flex-direction:column}
+#main{flex:1;min-height:0;overflow-y:auto;padding:20px 20px 24px;padding-top:max(20px,env(safe-area-inset-top));display:flex;flex-direction:column;gap:16px}
+.eyebrow{font-size:12px;line-height:16px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.h1{font-family:var(--display);font-size:24px;line-height:28px;font-weight:700;text-wrap:balance}
+.display{font-family:var(--display);font-size:44px;line-height:46px;font-weight:700;letter-spacing:-.02em;text-wrap:balance}
+.h2{font-size:15px;line-height:20px;font-weight:600}
+.num{font-family:var(--display);font-size:18px;line-height:22px;font-weight:700;font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}
+.small{font-size:13px;line-height:18px}
+.tiny{font-size:12px;line-height:16px}
+.accent{color:var(--accent)}
+.alert{color:var(--alert)}
+.stack{display:flex;flex-direction:column}
+.row{display:flex;align-items:center}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px}
+.avatar{flex:none;border-radius:50%;background:#2F3531;display:flex;align-items:center;justify-content:center;font-weight:700}
+.avatar.me{background:var(--accent);color:var(--on-accent)}
+.btn{height:44px;padding:0 18px;border-radius:22px;border:1px solid var(--border);background:var(--surface-2);font-size:14px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+.btn.primary{height:56px;border-radius:28px;border:0;background:var(--accent);color:var(--on-accent);font-size:16px;font-weight:700}
+.btn.outline{border:1.5px solid var(--accent);background:transparent;color:var(--accent);font-weight:700}
+.btn.text{border:0;background:transparent;text-decoration:underline;text-underline-offset:4px;padding:0}
+.btn.locked{height:56px;border-radius:28px;color:var(--muted);cursor:default}
+.btn:disabled{cursor:default;opacity:.7}
+.field{display:flex;flex-direction:column;gap:2px;padding:7px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--border)}
+.field input{width:100%;height:28px;padding:0;border:0;background:transparent;font-family:var(--display);font-size:20px;font-weight:700;color-scheme:dark}
+.field input:focus{outline:none}
+.field:focus-within{border-color:var(--accent)}
+.banner{border-radius:12px;border:1px solid var(--border);background:var(--surface);padding:10px 14px;font-size:13px;line-height:18px;color:var(--muted)}
+.chip{font-size:12px;font-weight:600;color:var(--accent);border:1px solid #55691A;border-radius:12px;padding:4px 10px;white-space:nowrap}
+nav{flex:none;display:flex;align-items:center;gap:6px;padding:12px 16px;padding-bottom:max(12px,env(safe-area-inset-bottom));border-top:1px solid var(--line);background:#141715}
+nav a.tab{flex:1;height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-decoration:none;color:var(--muted);font-size:11px;font-weight:600;border-radius:12px}
+nav a.tab[aria-current="page"]{color:var(--accent);font-weight:700}
+nav a.go{height:52px;padding:0 18px;border-radius:26px;background:var(--accent);color:var(--on-accent);display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px;text-decoration:none}
+.week{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px}
+.week .days{display:flex;gap:6px}
+.week .day{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:var(--muted)}
+.week .dot{width:24px;height:24px;border-radius:50%;border:1px solid var(--border);display:flex;align-items:center;justify-content:center}
+.week .day.done .dot{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.week .day.today{color:var(--text);font-weight:700}
+.week .day.today .dot{border:2px solid var(--accent)}
+.week .day.past .dot{background:var(--surface-2);border-color:var(--surface-2)}
+.feed-card{display:flex;flex-direction:column;gap:10px}
+.photo{width:100%;aspect-ratio:16/10;border-radius:12px;object-fit:cover;display:block;background:var(--surface-2)}
+.photo-missing{width:100%;aspect-ratio:16/10;border-radius:12px;background:var(--surface-2);display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--muted)}
+.stats{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;font-size:13px}
+.stats .mod{display:flex;align-items:center;gap:6px;font-weight:600}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.tile{height:68px;padding:0;border-radius:12px;background:var(--surface);border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font-size:11.5px;line-height:14px;font-weight:600}
+.tile[aria-pressed="true"]{background:var(--accent-soft);border:2px solid var(--accent)}
+.tile[aria-pressed="true"] svg{color:var(--accent)}
+.zone{min-height:188px;border-radius:12px;border:1.5px dashed #5B645C;padding:14px 20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center}
+.zone.shot{position:relative;padding:0;border:1.5px solid var(--accent);overflow:hidden;min-height:0}
+.zone.shot img{width:100%;aspect-ratio:16/10;object-fit:cover;display:block}
+.zone .stamp{position:absolute;left:12px;bottom:12px;padding:5px 10px;border-radius:12px;background:var(--bg);font-size:12px;line-height:16px;font-weight:600;display:flex;align-items:center;gap:6px}
+.zone .again{position:absolute;right:12px;top:12px;background:var(--bg);border:0}
+.seg{display:flex;gap:4px;padding:3px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.seg button{flex:1;height:44px;border:0;border-radius:10px;background:transparent;color:var(--muted);font-size:14px;font-weight:600}
+.seg button[aria-pressed="true"]{background:var(--border);color:var(--text)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.stepper{height:62px;display:flex;align-items:center;gap:8px;padding:4px;border-radius:12px;background:var(--surface);border:1px solid var(--border)}
+.stepper button{width:64px;height:52px;border:0;border-radius:10px;background:var(--surface-2);font-size:15px;font-weight:700}
+.stepper output{flex:1;text-align:center;font-family:var(--display);font-size:20px;font-weight:700}
+.summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-radius:12px;background:var(--surface);border:1px solid var(--line)}
+.summary.three{grid-template-columns:repeat(3,minmax(0,1fr));border-radius:16px}
+.summary>div{padding:9px 14px;display:flex;flex-direction:column;gap:1px;min-width:0}
+.summary>div+div{border-left:1px solid var(--line)}
+.rank li{min-height:60px;padding:8px 14px;border-radius:16px;background:var(--surface);border:1px solid var(--line);display:flex;align-items:center;gap:12px}
+.rank li.me{border:1.5px solid var(--accent)}
+.rank .pos{width:20px;font-family:var(--display);font-size:18px;font-weight:700;color:var(--muted)}
+.rank li:first-child .pos{color:var(--accent)}
+.rank .name{flex:1;min-width:0;font-weight:600;overflow-wrap:anywhere}
+.hist li{min-height:56px;padding:8px 12px;border-radius:12px;background:var(--surface);border:1px solid var(--line);display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.hist .ic{width:36px;height:36px;flex:none;border-radius:10px;background:var(--surface-2);display:flex;align-items:center;justify-content:center;color:var(--accent)}
+.hist .del{width:44px;height:44px;border:0;background:transparent;color:var(--muted);border-radius:10px;display:flex;align-items:center;justify-content:center;margin-right:-8px}
+.hist .confirm{flex-basis:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:4px}
+.center{flex:1;display:flex;flex-direction:column;justify-content:center;gap:24px}
+.big-check{width:96px;height:96px;border-radius:50%;background:var(--accent);color:var(--on-accent);display:flex;align-items:center;justify-content:center;align-self:center}
+.kv{padding:4px 16px}
+.kv div{height:48px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.kv div+div{border-top:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:12px;font-family:var(--display);font-size:22px;font-weight:700}
+.logo span.mark{width:44px;height:44px;border-radius:12px;background:var(--accent);color:var(--on-accent);display:flex;align-items:center;justify-content:center}
+.text-input{height:52px;padding:0 16px;border-radius:12px;border:1px solid var(--border);background:var(--surface);font-size:16px;width:100%;min-width:0}
+.text-input:focus{outline:none;border-color:var(--accent)}
+.code{font-family:var(--display);font-size:20px;font-weight:700;letter-spacing:.06em;color:var(--accent)}
+@media (min-width:520px){#app{border-left:1px solid var(--line);border-right:1px solid var(--line)}}
+@media (prefers-reduced-motion:no-preference){.btn,.tile,.seg button{transition:background-color .12s,border-color .12s}}
+</style>
+</head>
+<body>
+<div id="app">
+<main id="main" aria-live="polite"><p class="muted">Carregando…</p></main>
+<nav id="nav" aria-label="Navegação principal" hidden>
+<a class="tab" href="#inicio" data-v="inicio"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v8.5a1 1 0 0 1-1 1h-4.5V14h-5v6.5H5a1 1 0 0 1-1-1z"/></svg>Início</a>
+<a class="tab" href="#ranking" data-v="ranking"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20v-7h4v7M10 20V5h4v15M15 20v-10h4v10M3 20h18"/></svg>Ranking</a>
+<a class="tab" href="#perfil" data-v="perfil"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 8a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0-7 0M5 20c.6-3.6 3.4-5.5 7-5.5s6.4 1.9 7 5.5"/></svg>Perfil</a>
+<a class="go" href="#checkin" data-v="checkin"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5h3l1.5-2.5h7L17 8.5h3a1 1 0 0 1 1 1V18a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9.5a1 1 0 0 1 1-1zM8.8 13.5a3.2 3.2 0 1 0 6.4 0a3.2 3.2 0 1 0-6.4 0"/></svg>Check-in</a>
+</nav>
+</div>
+<input id="camera" type="file" accept="image/*" capture="environment" hidden>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
+<script>
+'use strict';
+/* =====================================================================
+   CONFIGURAÇÃO — cole aqui os dados do seu projeto Supabase
+   (Project Settings → API: "Project URL" e a chave "publishable"/"anon")
+   ===================================================================== */
+const SUPABASE_URL = 'https://xlnihyujkwkylxtorscw.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_KCjezBlKBufBfpcP_c1t2A_14qCkP5G';
+
+/* ---------- dados fixos ---------- */
+// MET aproximado por modalidade (Compendium of Physical Activities). kcal ≈ MET × peso (kg) × horas.
+const MODS = [
+  { id: 'musculacao', nome: 'Musculação', met: 5.0, d: 'M6.5 7v10M3.5 9.5v5M17.5 7v10M20.5 9.5v5M6.5 12h11' },
+  { id: 'corrida', nome: 'Corrida', met: 9.8, d: 'M12.8 4.5a1.7 1.7 0 1 0 3.4 0a1.7 1.7 0 1 0-3.4 0M8 11.5l2.5-3 3.5.5 2 3 3 1M13 9l-2 5 3 2.5.5 4.5M11 14l-1.5 3.5-4 .5' },
+  { id: 'caminhada', nome: 'Caminhada', met: 4.3, d: 'M10.8 4.5a1.7 1.7 0 1 0 3.4 0a1.7 1.7 0 1 0-3.4 0M12 8.5l-1 6 3 2.5 1 4M11 14.5l-1.5 3-2 3.5M12 8.5l-3 2-.5 3M12.5 9l2.5 3 2.5.5' },
+  { id: 'ciclismo', nome: 'Ciclismo', met: 8.0, d: 'M2.5 16a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0-7 0M14.5 16a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0-7 0M6 16l3.5-7.5h5.5l3 7.5M6 16h6l3-7.5M9.5 8.5L12 16M8 8.5h3M15 8.5l-.8-2.5h2.3' },
+  { id: 'natacao', nome: 'Natação', met: 6.0, d: 'M2 17c1.7 0 1.7-1.4 3.3-1.4S7 17 8.7 17s1.7-1.4 3.3-1.4 1.7 1.4 3.3 1.4 1.7-1.4 3.4-1.4 1.6 1.4 3.3 1.4M2 21c1.7 0 1.7-1.4 3.3-1.4S7 21 8.7 21s1.7-1.4 3.3-1.4 1.7 1.4 3.3 1.4 1.7-1.4 3.4-1.4 1.6 1.4 3.3 1.4M15.8 7.5a1.7 1.7 0 1 0 3.4 0a1.7 1.7 0 1 0-3.4 0M5 12.5l5.5-4 4 3.5' },
+  { id: 'funcional', nome: 'Funcional', met: 8.0, d: 'M6 15a6 6 0 1 0 12 0a6 6 0 1 0-12 0M9 10V7a3 3 0 0 1 6 0v3' },
+  { id: 'yoga', nome: 'Yoga', met: 2.5, d: 'M10.3 4.5a1.7 1.7 0 1 0 3.4 0a1.7 1.7 0 1 0-3.4 0M12 8v6M4.5 11.5l7.5-1.5 7.5 1.5M5 20.5l4-5h6l4 5' },
+  { id: 'futebol', nome: 'Futebol', met: 7.0, d: 'M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0M12 7.8l4 2.9-1.5 4.7h-5L8 10.7zM12 3v4.8M20.6 9.3L16 10.7M17.3 19.3l-2.8-3.9M6.7 19.3l2.8-3.9M3.4 9.3L8 10.7' }
+];
+const IC = {
+  check: 'M5 12.5l4.5 4.5L19 7.5',
+  cam: 'M4 8.5h3l1.5-2.5h7L17 8.5h3a1 1 0 0 1 1 1V18a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9.5a1 1 0 0 1 1-1zM8.8 13.5a3.2 3.2 0 1 0 6.4 0a3.2 3.2 0 1 0-6.4 0',
+  lock: 'M7 11V8a5 5 0 0 1 10 0v3M6 11h12a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1z',
+  trash: 'M4 7h16M9 7V4.5h6V7M6.5 7l1 12.5h9l1-12.5M10 11v5M14 11v5',
+  phone: 'M8 3h8a1.5 1.5 0 0 1 1.5 1.5v15a1.5 1.5 0 0 1-1.5 1.5H8a1.5 1.5 0 0 1-1.5-1.5v-15A1.5 1.5 0 0 1 8 3zM11 18h2',
+  share: 'M12 15V3.5M8 7.5l4-4 4 4M5 12v7a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7'
+};
+const PESO_PADRAO = 70;
+const JANELA_FOTO = 5 * 60 * 1000; // a foto precisa ter sido tirada nos últimos 5 minutos
+const VALIDADE_URL = 6 * 3600;      // links das fotos valem 6 h
+const NO_CELULAR = (navigator.maxTouchPoints || 0) > 0 && matchMedia('(pointer: coarse)').matches;
+const VIEWS = ['inicio', 'checkin', 'ranking', 'perfil'];
+const CONVITE = (new URLSearchParams(location.search).get('convite') || '').slice(0, 40);
+
+/* ---------- estado ---------- */
+const agora0 = new Date();
+const hm = (d) => String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+const S = {
+  view: 'inicio', pronto: false, semConfig: false, erroInicio: false,
+  sb: null, uid: null, email: '', membro: false, admin: false,
+  checkins: [], dadosOk: false, erroDados: false,
+  perfil: null, grupo: '', codigo: '', nomes: {}, urls: {},
+  draft: { mod: 'musculacao', modo: 'horarios', ini: hm(new Date(agora0.getTime() - 3600000)), fim: hm(agora0), dur: 60 },
+  foto: null, fotoErro: '', fotoOcupada: false, enviando: false, erroEnvio: '', feito: null, apagar: null,
+  loginModo: 'entrar'
+};
+
+/* ---------- utilidades ---------- */
+const NS = 'http://www.w3.org/2000/svg';
+const $ = (id) => document.getElementById(id);
+function el(tag, props, ...kids) {
+  const n = document.createElement(tag);
+  if (props) for (const k in props) {
+    const v = props[k];
+    if (v == null || v === false) continue;
+    if (k === 'class') n.className = v;
+    else if (k === 'text') n.textContent = v;
+    else if (k.slice(0, 2) === 'on') n.addEventListener(k.slice(2), v);
+    else n.setAttribute(k, v === true ? '' : v);
+  }
+  for (const c of kids.flat()) { if (c == null || c === false) continue; n.append(c.nodeType ? c : document.createTextNode(String(c))); }
+  return n;
+}
+function fill(node, ...kids) {
+  const out = [];
+  for (const c of kids.flat()) { if (c == null || c === false) continue; out.push(c.nodeType ? c : document.createTextNode(String(c))); }
+  node.replaceChildren(...out);
+}
+function icon(d, size, sw) {
+  const s = document.createElementNS(NS, 'svg');
+  const a = { 'aria-hidden': 'true', width: size || 22, height: size || 22, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': sw || 1.8, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' };
+  for (const k in a) s.setAttribute(k, a[k]);
+  const p = document.createElementNS(NS, 'path'); p.setAttribute('d', d); s.append(p);
+  return s;
+}
+const modDe = (id) => MODS.find((m) => m.id === id) || { id: 'outro', nome: 'Treino', met: 5.0, d: MODS[0].d };
+const diaKey = (t) => { const d = new Date(t); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const mesKey = (t) => diaKey(t).slice(0, 7);
+const DIAS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+function quando(t) {
+  const d = new Date(t), hoje = diaKey(Date.now()), ontem = diaKey(Date.now() - 86400000), k = diaKey(t);
+  const dia = k === hoje ? 'hoje' : k === ontem ? 'ontem' : DIAS[d.getDay()] + ', ' + String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0');
+  return dia + ', ' + hm(d);
+}
+function durTxt(min) { const h = Math.floor(min / 60), r = min % 60; return h > 0 ? h + ' h ' + String(r).padStart(2, '0') + ' min' : min + ' min'; }
+function durCurta(min) { const h = Math.floor(min / 60), r = min % 60; return h > 0 ? h + ' h ' + String(r).padStart(2, '0') : min + ' min'; }
+const nfmt = (n) => Number(n || 0).toLocaleString('pt-BR');
+const pesoAtual = () => { const p = Number(S.perfil && S.perfil.peso); return p >= 30 && p <= 250 ? p : PESO_PADRAO; };
+const nomeDe = (uid) => S.nomes[uid] || 'Alguém';
+const inicial = (uid) => (S.nomes[uid] || '?').trim().charAt(0).toUpperCase() || '?';
+const lerPeso = (v) => Math.round(parseFloat(String(v).replace(',', '.')) * 10) / 10;
+function minutosDraft() {
+  const d = S.draft;
+  if (d.modo !== 'horarios') return d.dur;
+  const p = (t) => { const x = String(t || '').split(':'); const h = parseInt(x[0], 10), m = parseInt(x[1], 10); return isNaN(h) || isNaN(m) ? null : h * 60 + m; };
+  const a = p(d.ini), b = p(d.fim);
+  if (a === null || b === null) return 0;
+  let m = b - a; if (m < 0) m += 1440;
+  return m;
+}
+const kcalDe = (modId, min) => Math.round(modDe(modId).met * pesoAtual() * min / 60);
+function erroTxt(e) {
+  const msg = String((e && (e.message || e.error_description || e.error)) || '').toLowerCase();
+  const code = String((e && (e.code || e.statusCode || e.status)) || '');
+  if (msg.includes('codigo_invalido')) return 'Código do grupo errado. Confira com quem te convidou.';
+  if (msg.includes('sem_nome')) return 'Informe seu nome.';
+  if (msg.includes('invalid login credentials')) return 'E-mail ou senha errados.';
+  if (msg.includes('already registered') || msg.includes('already been registered')) return 'Já existe conta com esse e-mail. Use "Entrar".';
+  if (msg.includes('password should be') || msg.includes('weak')) return 'A senha precisa ter pelo menos 6 caracteres.';
+  if (msg.includes('email not confirmed')) return 'Esse e-mail ainda não foi confirmado. Avise quem criou o grupo.';
+  if (msg.includes('unable to validate email') || msg.includes('invalid format')) return 'Esse e-mail não parece válido.';
+  if (msg.includes('rate limit')) return 'Muitas tentativas. Espere alguns minutos e tente de novo.';
+  if (code === '42501' || code === '403' || msg.includes('row-level security') || msg.includes('permission')) return 'Seu acesso não permite isso. Entre no grupo com o código de convite.';
+  if (code === '413' || msg.includes('too large') || msg.includes('exceeded the maximum')) return 'A foto ficou grande demais. Tire outra.';
+  if (msg.includes('mime') || msg.includes('invalid_mime')) return 'Esse tipo de arquivo não é aceito.';
+  return 'Não deu para salvar agora. Confira a conexão e tente de novo.';
+}
+
+/* ---------- foto: só câmera, tirada na hora ---------- */
+// Lê a data em que a foto foi tirada (EXIF DateTimeOriginal) de um JPEG. Devolve ms ou null.
+async function dataExif(file) {
+  const buf = await file.slice(0, 262144).arrayBuffer();
+  const v = new DataView(buf);
+  if (v.byteLength < 4 || v.getUint16(0) !== 0xFFD8) return null;
+  let o = 2;
+  while (o + 4 <= v.byteLength) {
+    const marker = v.getUint16(o), size = v.getUint16(o + 2);
+    if ((marker & 0xFF00) !== 0xFF00) return null;
+    if (marker === 0xFFE1 && o + 10 <= v.byteLength && v.getUint32(o + 4) === 0x45786966) {
+      const t = o + 10;
+      if (t + 8 > v.byteLength) return null;
+      const le = v.getUint16(t) === 0x4949;
+      const u16 = (p) => v.getUint16(p, le), u32 = (p) => v.getUint32(p, le);
+      const lerIfd = (p) => {
+        const out = {};
+        if (p + 2 > v.byteLength) return out;
+        const n = u16(p);
+        for (let i = 0; i < n; i++) { const e = p + 2 + i * 12; if (e + 12 > v.byteLength) break; out[u16(e)] = { count: u32(e + 4), val: e + 8 }; }
+        return out;
+      };
+      const texto = (ent) => {
+        if (!ent || ent.count < 19) return null;
+        const p = t + u32(ent.val); if (p + 19 > v.byteLength) return null;
+        let s = ''; for (let i = 0; i < 19; i++) s += String.fromCharCode(v.getUint8(p + i));
+        const m = /^(\d{4}):(\d{2}):(\d{2}) (\d{2}):(\d{2}):(\d{2})$/.exec(s);
+        if (!m) return null;
+        const ms = new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6]).getTime();
+        return isNaN(ms) ? null : ms;
+      };
+      const ifd0 = lerIfd(t + u32(t + 4));
+      let quandoFoi = null;
+      if (ifd0[0x8769]) { const ex = lerIfd(t + u32(ifd0[0x8769].val)); quandoFoi = texto(ex[0x9003]) || texto(ex[0x9004]); }
+      return quandoFoi || texto(ifd0[0x0132]);
+    }
+    if (marker === 0xFFDA) return null;
+    o += 2 + size;
+  }
+  return null;
+}
+async function validarFoto(file) {
+  if (!file || !/^image\//.test(file.type || '')) return { ok: false, msg: 'Isso não é uma foto. Abra a câmera e tire uma agora.' };
+  const agora = Date.now();
+  let exif = null;
+  try { exif = await dataExif(file); } catch (e) { exif = null; }
+  if (exif) {
+    if (Math.abs(agora - exif) > JANELA_FOTO) return { ok: false, msg: 'Essa foto foi tirada ' + quando(exif) + '. Só vale foto tirada agora, pela câmera.' };
+    return { ok: true, hora: exif };
+  }
+  if (!file.lastModified || agora - file.lastModified > JANELA_FOTO) return { ok: false, msg: 'Essa foto é antiga ou veio da galeria. Só vale foto tirada agora, pela câmera.' };
+  return { ok: true, hora: file.lastModified };
+}
+async function reduzir(file) {
+  let src;
+  try { src = await createImageBitmap(file, { imageOrientation: 'from-image' }); }
+  catch (e) {
+    src = await new Promise((ok, no) => { const i = new Image(); const u = URL.createObjectURL(file); i.onload = () => { URL.revokeObjectURL(u); ok(i); }; i.onerror = () => { URL.revokeObjectURL(u); no(new Error('imagem')); }; i.src = u; });
+  }
+  const w0 = src.width, h0 = src.height, k = Math.min(1, 1280 / Math.max(w0, h0));
+  const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w0 * k)); c.height = Math.max(1, Math.round(h0 * k));
+  c.getContext('2d').drawImage(src, 0, 0, c.width, c.height);
+  return await new Promise((ok, no) => c.toBlob((b) => b ? ok(b) : no(new Error('imagem')), 'image/jpeg', 0.82));
+}
+async function aoEscolherFoto(ev) {
+  const input = ev.target, file = input.files && input.files[0];
+  input.value = '';
+  if (!file) return;
+  S.fotoOcupada = true; S.fotoErro = ''; ck.zona();
+  try {
+    const r = await validarFoto(file);
+    if (!r.ok) { S.fotoErro = r.msg; }
+    else {
+      const blob = await reduzir(file);
+      if (S.foto) URL.revokeObjectURL(S.foto.url);
+      S.foto = { blob: blob, url: URL.createObjectURL(blob), hora: r.hora };
+    }
+  } catch (e) { S.fotoErro = 'Não deu para ler essa foto. Tire outra.'; }
+  S.fotoOcupada = false; ck.zona(); ck.botao();
+}
+$('camera').addEventListener('change', aoEscolherFoto);
+function abrirCamera() { if (!NO_CELULAR) return; S.fotoErro = ''; $('camera').click(); }
+
+/* ---------- telas ---------- */
+function aviso() {
+  if (S.erroDados) return el('p', { class: 'banner', text: 'Não deu para carregar os dados do grupo. Confira a conexão e abra o app de novo.' });
+  if (S.local) return el('p', { class: 'banner', text: 'Modo teste: os check-ins e as fotos ficam salvos só neste aparelho.' });
+  return null;
+}
+function avatar(uid, size) {
+  return el('span', { class: 'avatar' + (uid === S.uid ? ' me' : ''), 'aria-hidden': 'true', style: 'width:' + size + 'px;height:' + size + 'px;font-size:' + Math.round(size * 0.4) + 'px', text: inicial(uid) });
+}
+function logo() { return el('div', { class: 'logo' }, el('span', { class: 'mark', 'aria-hidden': 'true' }, icon(IC.check, 26, 3)), 'megagym'); }
+function campoTexto(id, rotulo, props) {
+  return el('div', { class: 'stack', style: 'gap:6px' },
+    el('label', { class: 'small', style: 'font-weight:600', for: id, text: rotulo }),
+    el('input', Object.assign({ id: id, class: 'text-input' }, props)));
+}
+function campoPeso(id, valor, props) {
+  return el('div', { class: 'row', style: 'gap:8px;height:52px;padding:0 16px;border-radius:12px;border:1px solid var(--border);background:var(--surface)' },
+    el('input', Object.assign({ id: id, type: 'number', inputmode: 'decimal', min: '30', max: '250', step: '0.5', value: String(valor), style: 'flex:1;min-width:0;height:40px;padding:0;border:0;background:transparent;font-family:var(--display);font-size:20px;font-weight:700;outline:none' }, props || {})),
+    el('span', { class: 'muted', text: 'kg' }));
+}
+function linkConvite() { return location.origin + location.pathname + '?convite=' + encodeURIComponent(S.codigo); }
+
+const inicio = {
+  mount(main) { this.update(main); },
+  update(main) {
+    main = main || $('main');
+    const hoje = new Date(); const dow = (hoje.getDay() + 6) % 7; // segunda = 0
+    const seg = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() - dow);
+    const meusDias = {};
+    for (const c of S.checkins) if (c.uid === S.uid) { const k = diaKey(c.at); meusDias[k] = (meusDias[k] || 0) + 1; }
+    let naSemana = 0;
+    const dias = ['S', 'T', 'Q', 'Q', 'S', 'S', 'D'].map((l, i) => {
+      const k = diaKey(new Date(seg.getFullYear(), seg.getMonth(), seg.getDate() + i).getTime());
+      const feito = !!meusDias[k];
+      naSemana += meusDias[k] || 0;
+      return el('div', { class: 'day' + (feito ? ' done' : '') + (i === dow ? ' today' : i < dow ? ' past' : '') }, el('span', { text: l }), el('span', { class: 'dot' }, feito ? icon(IC.check, 14, 3.2) : null));
+    });
+    const feed = S.checkins.slice(0, 40).map((c) => {
+      const m = modDe(c.mod), url = S.urls[c.foto] && S.urls[c.foto].url;
+      const foto = url
+        ? el('img', { class: 'photo', loading: 'lazy', alt: 'Foto do treino de ' + nomeDe(c.uid), src: url, onerror: (e) => e.target.replaceWith(el('div', { class: 'photo-missing', text: 'Foto indisponível' })) })
+        : el('div', { class: 'photo-missing', text: S.urls[c.foto] === null ? 'Foto indisponível' : 'Carregando foto…' });
+      return el('article', { class: 'card feed-card' },
+        el('div', { class: 'row', style: 'gap:10px' }, avatar(c.uid, 40),
+          el('div', { class: 'stack', style: 'flex:1;min-width:0;gap:1px' }, el('span', { style: 'font-weight:600;overflow-wrap:anywhere', text: nomeDe(c.uid) }), el('span', { class: 'tiny muted', text: quando(c.at) })),
+          el('span', { class: 'chip', text: 'Tá pago' })),
+        foto,
+        el('div', { class: 'stats' }, el('span', { class: 'mod' }, icon(m.d, 18), m.nome), el('span', { class: 'muted', text: durTxt(c.min) }), el('span', { class: 'muted', text: '~' + nfmt(c.kcal) + ' kcal' })));
+    });
+    fill(main,
+      el('header', { class: 'row', style: 'justify-content:space-between;gap:12px' },
+        el('div', { class: 'stack', style: 'gap:2px;min-width:0' }, el('span', { class: 'eyebrow', text: 'Seu grupo' }), el('h1', { class: 'h1', style: 'overflow-wrap:anywhere', text: S.grupo || 'Grupo de treino' })),
+        el('a', { class: 'avatar me', href: '#perfil', 'aria-label': 'Abrir meu perfil', style: 'width:44px;height:44px;font-family:var(--display);font-size:18px;text-decoration:none', text: inicial(S.uid) })),
+      aviso(),
+      el('section', { class: 'card week', 'aria-label': 'Sua semana' },
+        el('div', { class: 'stack', style: 'gap:2px' }, el('span', { class: 'tiny muted', text: 'Sua semana' }), el('span', { class: 'num', text: naSemana + (naSemana === 1 ? ' check-in' : ' check-ins') })),
+        el('div', { class: 'days' }, dias)),
+      el('h2', { class: 'h2', text: 'Check-ins do grupo' }),
+      feed.length ? feed : el('div', { class: 'card stack', style: 'gap:12px;align-items:flex-start' },
+        el('p', { class: 'muted', text: S.dadosOk ? 'Ninguém fez check-in ainda. Abra o treino do grupo com o primeiro.' : 'Carregando os check-ins…' }),
+        S.dadosOk ? el('a', { class: 'btn outline', href: '#checkin' }, icon(IC.cam, 18, 2), 'Fazer check-in') : null));
+  }
+};
+
+const ck = {
+  mount(main) {
+    if (S.feito) { this.sucesso(main); return; }
+    fill(main,
+      el('header', {}, el('h1', { class: 'h1', text: 'Novo check-in' })),
+      aviso(),
+      el('section', { class: 'stack', style: 'gap:8px' }, el('h2', { class: 'eyebrow', text: '1 · Modalidade' }),
+        el('div', { class: 'tiles', id: 'ck-tiles' }, MODS.map((m) => el('button', { type: 'button', class: 'tile', 'data-mod': m.id, 'aria-pressed': String(S.draft.mod === m.id), onclick: () => { S.draft.mod = m.id; this.tiles(); this.resumo(); } }, icon(m.d, 22), el('span', { text: m.nome }))))),
+      el('section', { class: 'stack', style: 'gap:8px' }, el('h2', { class: 'eyebrow', text: '2 · Foto pela câmera' }), el('div', { id: 'ck-zona' })),
+      el('section', { class: 'stack', style: 'gap:8px' }, el('h2', { class: 'eyebrow', text: '3 · Tempo' }),
+        el('div', { class: 'seg' },
+          el('button', { type: 'button', id: 'ck-seg-h', onclick: () => { S.draft.modo = 'horarios'; this.tempo(); this.resumo(); this.botao(); } }, 'Início e fim'),
+          el('button', { type: 'button', id: 'ck-seg-d', onclick: () => { const m = minutosDraft(); S.draft.dur = m > 0 ? Math.min(600, Math.max(5, Math.round(m / 5) * 5)) : 60; S.draft.modo = 'duracao'; this.tempo(); this.resumo(); this.botao(); } }, 'Só a duração')),
+        el('div', { id: 'ck-tempo' })),
+      el('div', { class: 'summary' },
+        el('div', {}, el('span', { class: 'tiny muted', text: 'Duração' }), el('span', { class: 'num', id: 'ck-dur' })),
+        el('div', {}, el('span', { class: 'tiny muted', id: 'ck-peso' }), el('span', { class: 'num accent', id: 'ck-kcal' }))),
+      el('div', { id: 'ck-botao', class: 'stack', style: 'gap:8px' }));
+    this.zona(); this.tempo(); this.resumo(); this.botao();
+  },
+  update() { if (!$('ck-tiles')) return; this.resumo(); this.botao(); },
+  tiles() { document.querySelectorAll('#ck-tiles .tile').forEach((b) => b.setAttribute('aria-pressed', String(b.getAttribute('data-mod') === S.draft.mod))); },
+  zona() {
+    const z = $('ck-zona'); if (!z) return;
+    if (S.fotoOcupada) { fill(z, el('div', { class: 'zone' }, el('span', { class: 'h2', text: 'Conferindo a foto…' }))); return; }
+    if (S.foto) {
+      fill(z, el('div', { class: 'zone shot' },
+        el('img', { src: S.foto.url, alt: 'Foto do treino tirada agora pela câmera' }),
+        el('span', { class: 'stamp' }, el('span', { class: 'accent', style: 'display:flex' }, icon(IC.check, 14, 3)), 'Foto da câmera · ' + hm(new Date(S.foto.hora))),
+        el('button', { type: 'button', class: 'btn again', onclick: abrirCamera }, 'Tirar outra')));
+      return;
+    }
+    if (!NO_CELULAR) {
+      fill(z, el('div', { class: 'zone' }, el('span', { class: 'accent', style: 'display:flex' }, icon(IC.phone, 28)),
+        el('span', { class: 'h2', text: 'Abra no celular' }),
+        el('span', { class: 'small muted', text: 'O check-in exige foto tirada na hora, pela câmera do celular. Abra este app no seu telefone para registrar o treino.' })));
+      return;
+    }
+    fill(z, el('div', { class: 'zone' }, el('span', { class: 'accent', style: 'display:flex' }, icon(IC.cam, 28)),
+      el('span', { class: 'h2', text: 'Foto obrigatória' }),
+      S.fotoErro ? el('span', { class: 'small alert', role: 'alert', text: S.fotoErro }) : el('span', { class: 'small muted', text: 'Só vale foto tirada na hora, pela câmera. Não dá para enviar da galeria.' }),
+      el('button', { type: 'button', class: 'btn outline', style: 'margin-top:4px', onclick: abrirCamera }, 'Abrir câmera')));
+  },
+  tempo() {
+    const t = $('ck-tempo'); if (!t) return;
+    const h = S.draft.modo === 'horarios';
+    $('ck-seg-h').setAttribute('aria-pressed', String(h)); $('ck-seg-d').setAttribute('aria-pressed', String(!h));
+    if (h) {
+      const campo = (id, rot, chave) => el('label', { class: 'field', for: id }, el('span', { class: 'tiny muted', text: rot }),
+        el('input', { id: id, type: 'time', value: S.draft[chave], oninput: (e) => { S.draft[chave] = e.target.value; this.resumo(); this.botao(); } }));
+      fill(t, el('div', { class: 'two' }, campo('ck-ini', 'Início', 'ini'), campo('ck-fim', 'Fim', 'fim')));
+    } else {
+      const mexe = (d) => { S.draft.dur = Math.min(600, Math.max(5, S.draft.dur + d)); $('ck-dur-out').textContent = durTxt(S.draft.dur); this.resumo(); };
+      fill(t, el('div', { class: 'stepper' },
+        el('button', { type: 'button', 'aria-label': 'Diminuir 5 minutos', onclick: () => mexe(-5) }, '− 5'),
+        el('output', { id: 'ck-dur-out', 'aria-live': 'polite', text: durTxt(S.draft.dur) }),
+        el('button', { type: 'button', 'aria-label': 'Aumentar 5 minutos', onclick: () => mexe(5) }, '+ 5')));
+    }
+  },
+  resumo() {
+    if (!$('ck-dur')) return;
+    const min = minutosDraft();
+    $('ck-dur').textContent = durTxt(min);
+    $('ck-peso').textContent = 'Estimativa · ' + nfmt(pesoAtual()) + ' kg';
+    $('ck-kcal').textContent = '~' + nfmt(kcalDe(S.draft.mod, min)) + ' kcal';
+  },
+  botao() {
+    const b = $('ck-botao'); if (!b) return;
+    const min = minutosDraft();
+    let motivo = '';
+    if (!S.foto) motivo = 'Tire a foto para liberar o check-in';
+    else if (min <= 0) motivo = 'Informe o tempo do treino';
+    const erro = S.erroEnvio ? el('p', { class: 'small alert', role: 'alert', text: S.erroEnvio }) : null;
+    if (motivo) { fill(b, el('button', { type: 'button', class: 'btn locked', disabled: true }, icon(IC.lock, 18, 2), motivo), erro); return; }
+    fill(b, el('button', { type: 'button', class: 'btn primary', disabled: S.enviando, onclick: () => this.enviar() }, icon(IC.check, 20, 2.6), S.enviando ? 'Enviando…' : 'Fazer check-in'), erro);
+  },
+  async enviar() {
+    if (S.enviando || !S.foto) return;
+    const min = minutosDraft(); if (min <= 0) return;
+    S.enviando = true; S.erroEnvio = ''; this.botao();
+    const caminho = S.uid + '/' + (crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + Math.random().toString(36).slice(2)) + '.jpg';
+    let subiu = false;
+    try {
+      const up = await S.sb.storage.from('fotos').upload(caminho, S.foto.blob, { contentType: 'image/jpeg', upsert: false });
+      if (up.error) throw up.error;
+      subiu = true;
+      const dados = { uid: S.uid, mod: S.draft.mod, min: min, kcal: kcalDe(S.draft.mod, min), foto: caminho };
+      if (S.draft.modo === 'horarios') { dados.ini = S.draft.ini; dados.fim = S.draft.fim; }
+      const ins = await S.sb.from('checkins').insert(dados);
+      if (ins.error) throw ins.error;
+      URL.revokeObjectURL(S.foto.url);
+      S.foto = null; S.feito = { mod: dados.mod, min: dados.min, kcal: dados.kcal };
+      S.enviando = false;
+      if (S.view === 'checkin') this.sucesso($('main'));
+      carregar();
+    } catch (e) {
+      if (subiu) { try { await S.sb.storage.from('fotos').remove([caminho]); } catch (e2) { /* foto órfã não atrapalha */ } }
+      S.enviando = false; S.erroEnvio = erroTxt(e); this.botao();
+    }
+  },
+  sucesso(main) {
+    const f = S.feito;
+    fill(main, el('div', { class: 'center' },
+      el('div', { class: 'stack', style: 'gap:16px;text-align:center' },
+        el('span', { class: 'big-check', 'aria-hidden': 'true' }, icon(IC.check, 52, 3)),
+        el('h1', { class: 'display', text: 'Tá pago!' }),
+        el('p', { class: 'muted', text: 'Check-in registrado' + (S.grupo ? ' no grupo ' + S.grupo : '') + '.' })),
+      el('div', { class: 'card kv' },
+        el('div', {}, el('span', { class: 'muted', text: 'Modalidade' }), el('span', { style: 'font-weight:600', text: modDe(f.mod).nome })),
+        el('div', {}, el('span', { class: 'muted', text: 'Duração' }), el('span', { style: 'font-weight:600', text: durTxt(f.min) })),
+        el('div', {}, el('span', { class: 'muted', text: 'Estimativa' }), el('span', { class: 'accent', style: 'font-weight:600', text: '~' + nfmt(f.kcal) + ' kcal' }))),
+      el('div', { class: 'stack', style: 'gap:8px' },
+        el('a', { class: 'btn primary', href: '#inicio', onclick: () => { S.feito = null; } }, 'Ver no feed'),
+        el('button', { type: 'button', class: 'btn text', style: 'align-self:center', onclick: () => { S.feito = null; this.mount($('main')); } }, 'Fazer outro check-in'))));
+  }
+};
+
+const ranking = {
+  mount(main) {
+    fill(main, el('div', { id: 'rk-lista', class: 'stack', style: 'gap:16px' }),
+      el('section', { class: 'card stack', style: 'gap:12px' },
+        el('div', { class: 'stack', style: 'gap:4px' }, el('h2', { style: 'font-size:16px;line-height:20px;font-weight:600', text: 'Chame os amigos' }),
+          el('p', { class: 'small muted', text: S.local ? 'No modo teste, o grupo existe só neste aparelho. O convite para os amigos passa a funcionar quando o Supabase estiver configurado.' : 'Mande o link de convite. Cada pessoa cria a própria conta e entra no grupo com o código.' })),
+        el('div', { class: 'row', style: 'justify-content:space-between;gap:12px' },
+          el('span', { class: 'tiny muted', text: 'Código do grupo' }), el('span', { class: 'code', id: 'rk-codigo', text: S.codigo || '—' })),
+        S.local ? null : el('button', { type: 'button', class: 'btn outline', style: 'width:100%', onclick: () => this.convidar() }, icon(IC.share, 18, 2), 'Enviar convite'),
+        el('p', { class: 'tiny muted', id: 'rk-conv-msg', role: 'status' }),
+        S.admin ? el('div', { class: 'stack', style: 'gap:6px' }, el('label', { class: 'small', style: 'font-weight:600', for: 'rk-grupo', text: 'Nome do grupo' }),
+          el('div', { class: 'row', style: 'gap:8px' },
+            el('input', { id: 'rk-grupo', class: 'text-input', type: 'text', maxlength: '40', value: S.grupo, placeholder: 'Ex.: Ratos da Academia' }),
+            el('button', { type: 'button', class: 'btn', onclick: () => this.salvarGrupo() }, 'Salvar')),
+          el('p', { class: 'tiny muted', id: 'rk-grupo-msg', role: 'status' })) : null));
+    this.update();
+  },
+  update() {
+    const box = $('rk-lista'); if (!box) return;
+    const cod = $('rk-codigo'); if (cod) cod.textContent = S.codigo || '—';
+    const mes = mesKey(Date.now()), por = {};
+    for (const c of S.checkins) { if (mesKey(c.at) !== mes) continue; const p = por[c.uid] || (por[c.uid] = { uid: c.uid, n: 0, min: 0 }); p.n++; p.min += c.min; }
+    const linhas = Object.values(por).sort((a, b) => b.n - a.n || b.min - a.min);
+    fill(box,
+      el('header', { class: 'stack', style: 'gap:2px' }, el('span', { class: 'eyebrow', text: S.grupo || 'Grupo de treino' }),
+        el('h1', { class: 'h1', text: 'Ranking de ' + MESES[new Date().getMonth()] }),
+        el('p', { class: 'small muted', style: 'margin-top:4px', text: 'Cada check-in com foto vale 1 ponto. No empate, vale o tempo de treino.' })),
+      aviso(),
+      linhas.length ? el('ol', { class: 'rank stack', style: 'gap:8px' }, linhas.map((p, i) => el('li', { class: p.uid === S.uid ? 'me' : '' },
+        el('span', { class: 'pos', text: i + 1 }), avatar(p.uid, 36),
+        el('div', { class: 'name stack', style: 'gap:1px' }, el('span', { text: nomeDe(p.uid) + (p.uid === S.uid ? ' (você)' : '') }), el('span', { class: 'tiny muted', style: 'font-weight:400', text: durCurta(p.min) + ' de treino' })),
+        el('span', { class: 'num', text: p.n }), el('span', { class: 'tiny muted', text: p.n === 1 ? 'check-in' : 'check-ins' }))))
+        : el('p', { class: 'card muted', text: S.dadosOk ? 'Ninguém fez check-in neste mês ainda.' : 'Carregando o ranking…' }));
+  },
+  async convidar() {
+    const msg = $('rk-conv-msg'); if (!S.codigo) return;
+    const url = linkConvite(), texto = 'Bora treinar junto no MegaGym! Código do grupo: ' + S.codigo;
+    try {
+      if (navigator.share) { await navigator.share({ title: 'MegaGym', text: texto, url: url }); return; }
+      await navigator.clipboard.writeText(texto + '\n' + url); msg.textContent = 'Convite copiado. Cole no grupo dos amigos.';
+    } catch (e) { if (e && e.name === 'AbortError') return; msg.textContent = 'Copie e mande: ' + url; }
+  },
+  async salvarGrupo() {
+    const nome = ($('rk-grupo').value || '').trim().slice(0, 40), msg = $('rk-grupo-msg');
+    const r = await S.sb.from('grupo').update({ nome: nome || 'Grupo de treino' }).eq('id', 1);
+    msg.textContent = r.error ? erroTxt(r.error) : 'Nome salvo.';
+    if (!r.error) carregar();
+  }
+};
+
+const perfil = {
+  mount(main) {
+    fill(main, el('div', { id: 'pf-topo', class: 'stack', style: 'gap:16px' }),
+      el('div', { class: 'stack', style: 'gap:6px' },
+        el('label', { class: 'small', style: 'font-weight:600', for: 'pf-peso', text: 'Peso para a estimativa de calorias' }),
+        campoPeso('pf-peso', pesoAtual(), { onchange: (e) => this.salvarPeso(e.target.value) }),
+        el('p', { class: 'tiny muted', id: 'pf-peso-msg', role: 'status', text: 'Só você vê o seu peso. A conta é MET da modalidade × peso × horas de treino.' })),
+      el('div', { id: 'pf-lista', class: 'stack', style: 'gap:10px' }),
+      S.local ? el('div', { class: 'card stack', style: 'gap:10px' },
+        el('h2', { class: 'h2', text: 'Registro do modo teste' }),
+        el('p', { class: 'small muted', text: 'Copie a lista dos check-ins salvos neste aparelho (sem as fotos) para guardar ou conferir.' }),
+        el('button', { type: 'button', class: 'btn outline', onclick: () => this.copiarRegistro() }, 'Copiar registro'),
+        el('p', { class: 'tiny muted', id: 'pf-reg-msg', role: 'status' })) : null,
+      el('div', { class: 'stack', style: 'gap:6px;margin-top:8px' },
+        el('p', { class: 'tiny muted', text: 'Conectado como ' + (S.email || 'sua conta') + (S.local ? ' · neste aparelho' : '') }),
+        el('button', { type: 'button', class: 'btn', onclick: () => sair() }, 'Sair da conta')));
+    this.update();
+  },
+  update() {
+    const topo = $('pf-topo'), lista = $('pf-lista'); if (!topo) return;
+    const mes = mesKey(Date.now());
+    const meus = S.checkins.filter((c) => c.uid === S.uid);
+    const doMes = meus.filter((c) => mesKey(c.at) === mes);
+    const tempo = doMes.reduce((a, c) => a + c.min, 0), kcal = doMes.reduce((a, c) => a + (Number(c.kcal) || 0), 0);
+    fill(topo,
+      el('header', { class: 'row', style: 'gap:14px' }, el('span', { class: 'avatar me', 'aria-hidden': 'true', style: 'width:64px;height:64px;font-family:var(--display);font-size:28px', text: inicial(S.uid) }),
+        el('div', { class: 'stack', style: 'gap:2px;min-width:0' }, el('h1', { class: 'h1', style: 'overflow-wrap:anywhere', text: nomeDe(S.uid) }), el('span', { class: 'small muted', text: S.grupo ? 'Grupo ' + S.grupo : 'Seu perfil no grupo' }))),
+      aviso(),
+      el('section', { class: 'summary three', 'aria-label': 'Resumo de ' + MESES[new Date().getMonth()] },
+        el('div', {}, el('span', { class: 'tiny muted', text: 'Neste mês' }), el('span', { class: 'num', text: doMes.length })),
+        el('div', {}, el('span', { class: 'tiny muted', text: 'Tempo' }), el('span', { class: 'num', text: durCurta(tempo) })),
+        el('div', {}, el('span', { class: 'tiny muted', text: 'Kcal estimadas' }), el('span', { class: 'num accent', text: '~' + nfmt(kcal) }))));
+    const campo = $('pf-peso');
+    if (campo && document.activeElement !== campo) campo.value = String(pesoAtual());
+    fill(lista, el('h2', { class: 'h2', text: 'Seus check-ins' }),
+      meus.length ? el('ul', { class: 'hist stack', style: 'gap:8px' }, meus.slice(0, 60).map((c) => {
+        const m = modDe(c.mod), confirmando = S.apagar === c.id;
+        return el('li', {}, el('span', { class: 'ic', 'aria-hidden': 'true' }, icon(m.d, 20)),
+          el('div', { class: 'stack', style: 'flex:1;min-width:0;gap:1px' }, el('span', { class: 'small', style: 'font-weight:600', text: m.nome }), el('span', { class: 'tiny muted', text: quando(c.at) })),
+          el('div', { class: 'stack', style: 'align-items:flex-end;gap:1px' }, el('span', { class: 'small', style: 'font-weight:600', text: durTxt(c.min) }), el('span', { class: 'tiny muted', text: '~' + nfmt(c.kcal) + ' kcal' })),
+          el('button', { type: 'button', class: 'del', 'aria-label': 'Apagar check-in de ' + m.nome + ', ' + quando(c.at), onclick: () => { S.apagar = confirmando ? null : c.id; this.update(); } }, icon(IC.trash, 20)),
+          confirmando ? el('div', { class: 'confirm' }, el('span', { class: 'small', text: 'Apagar este check-in e a foto?' }),
+            el('div', { class: 'row', style: 'gap:8px' }, el('button', { type: 'button', class: 'btn', onclick: () => { S.apagar = null; this.update(); } }, 'Manter'),
+              el('button', { type: 'button', class: 'btn outline', onclick: () => this.apagar(c) }, 'Apagar'))) : null);
+      })) : el('p', { class: 'card muted', text: S.dadosOk ? 'Você ainda não fez check-in.' : 'Carregando…' }));
+  },
+  async copiarRegistro() {
+    const msg = $('pf-reg-msg'), linhas = S.sb.exportar();
+    if (!linhas.length) { msg.textContent = 'Ainda não há check-ins salvos.'; return; }
+    const texto = linhas.map((l) => l.quando + ' · ' + l.quem + ' · ' + l.modalidade + ' · ' + l.minutos + ' min · ~' + l.kcal + ' kcal' + (l.inicio ? ' · ' + l.inicio + '–' + l.fim : '')).join('\n');
+    try { await navigator.clipboard.writeText(texto); msg.textContent = linhas.length + (linhas.length === 1 ? ' check-in copiado.' : ' check-ins copiados.'); }
+    catch (e) { msg.textContent = 'Não deu para copiar neste navegador.'; }
+  },
+  async salvarPeso(v) {
+    const msg = $('pf-peso-msg'), p = lerPeso(v);
+    if (!(p >= 30 && p <= 250)) { msg.textContent = 'Informe um peso entre 30 e 250 kg.'; return; }
+    const r = await S.sb.from('pesos').upsert({ id: S.uid, peso: p, atualizado_em: new Date().toISOString() });
+    if (r.error) { msg.textContent = erroTxt(r.error); return; }
+    S.perfil = { peso: p }; msg.textContent = 'Peso salvo. Vale para os próximos check-ins.';
+  },
+  async apagar(c) {
+    S.apagar = null;
+    const r = await S.sb.from('checkins').delete().eq('id', c.id);
+    if (r.error) { const l = $('pf-lista'); if (l) l.prepend(el('p', { class: 'small alert', role: 'alert', text: erroTxt(r.error) })); return; }
+    try { await S.sb.storage.from('fotos').remove([c.foto]); } catch (e) { /* a foto pode já ter sido removida */ }
+    S.checkins = S.checkins.filter((x) => x.id !== c.id); render(); carregar();
+  }
+};
+
+const login = {
+  mount(main) {
+    const criar = S.loginModo === 'criar';
+    fill(main,
+      logo(),
+      el('div', { class: 'stack', style: 'gap:14px;margin-top:24px' },
+        el('h1', { class: 'display' }, 'Treinou? Tira a foto e ', el('span', { class: 'accent', text: 'tá pago.' })),
+        el('p', { class: 'muted', style: 'line-height:22px', text: 'Check-in de treino com os amigos: escolha a modalidade, tire a foto na hora e marque o tempo.' })),
+      el('form', { class: 'stack', style: 'gap:14px;margin-top:auto', onsubmit: (e) => { e.preventDefault(); this.enviar(); } },
+        el('div', { class: 'seg' },
+          el('button', { type: 'button', 'aria-pressed': String(!criar), onclick: () => { S.loginModo = 'entrar'; this.mount(main); } }, 'Entrar'),
+          el('button', { type: 'button', 'aria-pressed': String(criar), onclick: () => { S.loginModo = 'criar'; this.mount(main); } }, 'Criar conta')),
+        campoTexto('lg-email', 'E-mail', { type: 'email', autocomplete: 'email', inputmode: 'email', required: true }),
+        campoTexto('lg-senha', criar ? 'Crie uma senha (mín. 6 caracteres)' : 'Senha', { type: 'password', autocomplete: criar ? 'new-password' : 'current-password', minlength: '6', required: true }),
+        S.local ? el('p', { class: 'banner', text: 'Modo teste: a conta, os check-ins e as fotos ficam salvos só neste aparelho.' }) : null,
+        el('p', { class: 'small alert', id: 'lg-msg', role: 'alert' }),
+        el('button', { type: 'submit', class: 'btn primary', id: 'lg-btn' }, criar ? 'Criar conta' : 'Entrar')));
+  },
+  async enviar() {
+    const email = $('lg-email').value.trim(), senha = $('lg-senha').value, msg = $('lg-msg'), btn = $('lg-btn');
+    if (!email || senha.length < 6) { msg.textContent = 'Informe o e-mail e uma senha de pelo menos 6 caracteres.'; return; }
+    btn.disabled = true; msg.textContent = '';
+    const r = S.loginModo === 'criar'
+      ? await S.sb.auth.signUp({ email: email, password: senha })
+      : await S.sb.auth.signInWithPassword({ email: email, password: senha });
+    btn.disabled = false;
+    if (r.error) { msg.textContent = erroTxt(r.error); return; }
+    if (!r.data.session) { msg.textContent = 'Conta criada, mas o projeto pede confirmação por e-mail. Avise quem criou o grupo.'; return; }
+    // a sessão chega pelo onAuthStateChange
+  }
+};
+
+const entrar = {
+  mount(main) {
+    fill(main,
+      logo(),
+      el('div', { class: 'stack', style: 'gap:8px;margin-top:16px' },
+        el('h1', { class: 'h1', text: 'Entre no grupo' }),
+        el('p', { class: 'muted', text: 'Use o código que veio no convite. Seu nome aparece para o grupo; o peso, só para você.' })),
+      el('form', { class: 'stack', style: 'gap:14px;margin-top:auto', onsubmit: (e) => { e.preventDefault(); this.comecar(); } },
+        campoTexto('en-nome', 'Seu nome', { type: 'text', maxlength: '40', autocomplete: 'given-name', required: true }),
+        campoTexto('en-codigo', 'Código do grupo', { type: 'text', maxlength: '40', autocapitalize: 'characters', autocomplete: 'off', value: CONVITE || (S.local ? CODIGO_LOCAL : ''), required: true }),
+        el('div', { class: 'stack', style: 'gap:6px' },
+          el('label', { class: 'small', style: 'font-weight:600', for: 'en-peso', text: 'Seu peso, para estimar as calorias' }),
+          campoPeso('en-peso', PESO_PADRAO)),
+        el('p', { class: 'small alert', id: 'en-msg', role: 'alert' }),
+        el('button', { type: 'submit', class: 'btn primary', id: 'en-btn' }, 'Começar'),
+        el('button', { type: 'button', class: 'btn text', style: 'align-self:center', onclick: () => sair() }, 'Usar outra conta')));
+  },
+  async comecar() {
+    const nome = $('en-nome').value.trim(), codigo = $('en-codigo').value.trim(), p = lerPeso($('en-peso').value), msg = $('en-msg'), btn = $('en-btn');
+    if (!nome) { msg.textContent = 'Informe seu nome.'; return; }
+    if (!codigo) { msg.textContent = 'Informe o código do grupo.'; return; }
+    if (!(p >= 30 && p <= 250)) { msg.textContent = 'Informe um peso entre 30 e 250 kg.'; return; }
+    btn.disabled = true; msg.textContent = '';
+    const r = await S.sb.rpc('entrar_no_grupo', { p_codigo: codigo, p_nome: nome });
+    if (r.error) { btn.disabled = false; msg.textContent = erroTxt(r.error); return; }
+    await S.sb.from('pesos').upsert({ id: S.uid, peso: p, atualizado_em: new Date().toISOString() });
+    if (CONVITE) history.replaceState(null, '', location.pathname + location.hash);
+    S.membro = true; S.perfil = { peso: p }; S.nomes[S.uid] = nome;
+    render(); carregar();
+  }
+};
+
+const esperando = {
+  mount(main) {
+    const txt = S.semConfig ? 'Falta configurar o Supabase: cole a Project URL e a chave publishable no topo do index.html.'
+      : S.erroInicio ? 'Não deu para conectar. Confira a internet e abra o app de novo.' : 'Carregando…';
+    fill(main, el('div', { class: 'center', style: 'align-items:flex-start' }, logo(), el('p', { class: 'muted', text: txt })));
+  },
+  update() { this.mount($('main')); }
+};
+
+const TELAS = { inicio: inicio, checkin: ck, ranking: ranking, perfil: perfil };
+let telaAtual = null, faseAtual = '';
+function fase() {
+  if (S.semConfig || S.erroInicio || !S.pronto) return 'espera';
+  if (!S.uid) return 'login';
+  if (!S.membro) return 'entrar';
+  return 'app';
+}
+function render() {
+  const f = fase(), main = $('main');
+  $('nav').hidden = f !== 'app';
+  const alvo = f === 'espera' ? esperando : f === 'login' ? login : f === 'entrar' ? entrar : TELAS[S.view] || inicio;
+  if (alvo !== telaAtual || f !== faseAtual) {
+    telaAtual = alvo; faseAtual = f; main.scrollTop = 0; alvo.mount(main);
+    document.querySelectorAll('#nav a').forEach((a) => { if (a.getAttribute('data-v') === S.view) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  } else if (alvo.update) alvo.update();
+}
+function rota() {
+  const h = location.hash.replace('#', '');
+  const v = VIEWS.indexOf(h) >= 0 ? h : 'inicio';
+  if (v !== 'checkin' && S.view === 'checkin') S.erroEnvio = '';
+  if (v === 'checkin' && S.view !== 'checkin' && S.feito) S.feito = null;
+  S.view = v; telaAtual = null; render();
+}
+addEventListener('hashchange', rota);
+
+/* ---------- modo teste: sem Supabase configurado, tudo fica salvo neste aparelho ---------- */
+const MODO_LOCAL = SUPABASE_URL.indexOf('COLE_AQUI') === 0 || SUPABASE_KEY.indexOf('COLE_AQUI') === 0;
+const CODIGO_LOCAL = 'MEGA-I6D7TC';
+function criarLocal() {
+  const CH = 'megagym-local-v1';
+  let mem = null;
+  const vazio = () => ({ users: [], session: null, membros: [], pesos: [], checkins: [], grupo: [{ id: 1, nome: 'Grupo de treino', codigo: CODIGO_LOCAL, admin: null }] });
+  const ler = () => {
+    if (mem) return mem;
+    try { mem = JSON.parse(localStorage.getItem(CH)) || vazio(); } catch (e) { mem = vazio(); }
+    for (const k of ['users', 'membros', 'pesos', 'checkins', 'grupo']) if (!Array.isArray(mem[k])) mem[k] = vazio()[k];
+    return mem;
+  };
+  const gravar = () => { try { localStorage.setItem(CH, JSON.stringify(mem)); return true; } catch (e) { return false; } };
+  const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : 'id-' + Date.now() + '-' + Math.random().toString(36).slice(2));
+  const ok = (data) => ({ data: data === undefined ? null : data, error: null });
+  const falha = (message, code) => ({ data: null, error: { message: message, code: code || '' } });
+  async function hash(t) {
+    try { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('megagym:' + t)); return Array.from(new Uint8Array(b)).map((x) => x.toString(16).padStart(2, '0')).join(''); }
+    catch (e) { let h = 5381; for (let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0; return 'd' + h; }
+  }
+  const ouvintes = [];
+  const sessao = () => { const d = ler(); const u = d.users.find((x) => x.id === d.session); return u ? { user: { id: u.id, email: u.email } } : null; };
+  const avisar = (ev) => setTimeout(() => { const s = sessao(); ouvintes.forEach((f) => f(ev, s)); }, 0);
+
+  // fotos no IndexedDB do aparelho
+  let dbp = null;
+  const idb = () => dbp || (dbp = new Promise((res, rej) => {
+    try { const r = indexedDB.open('megagym-fotos', 1); r.onupgradeneeded = () => r.result.createObjectStore('fotos'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }
+    catch (e) { rej(e); }
+  }));
+  const tx = async (modo, fn) => {
+    const db = await idb();
+    return new Promise((res, rej) => { const t = db.transaction('fotos', modo); const req = fn(t.objectStore('fotos')); t.oncomplete = () => res(req && req.result); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error); });
+  };
+  const objUrls = {};
+
+  function tabela(nome) {
+    const st = { op: 'select', filtros: {}, dados: null, ordem: null, lim: null };
+    const casa = (r) => Object.keys(st.filtros).every((k) => String(r[k]) === String(st.filtros[k]));
+    function exec() {
+      const d = ler(), uid = d.session;
+      if (!uid) return falha('permission denied', '42501');
+      const membro = d.membros.some((m) => m.id === uid);
+      let linhas = d[nome] || [];
+      if (st.op === 'select') {
+        let r = linhas.filter(casa);
+        if (nome === 'pesos') r = r.filter((x) => x.id === uid);
+        else if (!membro) r = nome === 'membros' ? r.filter((x) => x.id === uid) : [];
+        if (st.ordem) r = r.slice().sort((a, b) => (a[st.ordem] < b[st.ordem] ? 1 : a[st.ordem] > b[st.ordem] ? -1 : 0));
+        if (st.lim) r = r.slice(0, st.lim);
+        return ok(r.map((x) => Object.assign({}, x)));
+      }
+      if (st.op === 'insert') {
+        if (nome === 'checkins' && !membro) return falha('row-level security', '42501');
+        linhas.push(Object.assign({ id: uuid(), uid: uid, at: new Date().toISOString() }, st.dados, { uid: uid }));
+      } else if (st.op === 'upsert') {
+        const row = Object.assign({}, st.dados, { id: uid });
+        const i = linhas.findIndex((x) => x.id === row.id);
+        if (i >= 0) Object.assign(linhas[i], row); else linhas.push(row);
+      } else if (st.op === 'update') {
+        if (nome === 'grupo' && linhas[0] && linhas[0].admin !== uid) return falha('row-level security', '42501');
+        linhas.filter(casa).forEach((x) => Object.assign(x, st.dados));
+      } else if (st.op === 'delete') {
+        d[nome] = linhas.filter((x) => !(casa(x) && (x.uid === uid || x.id === uid)));
+      }
+      return gravar() ? ok() : falha('O armazenamento do aparelho está cheio.');
+    }
+    const api = {
+      select() { return api; },
+      order(k) { st.ordem = k; return api; },
+      limit(n) { st.lim = n; return api; },
+      eq(k, v) { st.filtros[k] = v; return api; },
+      insert(x) { st.op = 'insert'; st.dados = x; return api; },
+      upsert(x) { st.op = 'upsert'; st.dados = x; return api; },
+      update(x) { st.op = 'update'; st.dados = x; return api; },
+      delete() { st.op = 'delete'; return api; },
+      maybeSingle() { const r = exec(); return Promise.resolve({ data: r.data ? r.data[0] || null : null, error: r.error }); },
+      then(res, rej) { return Promise.resolve().then(exec).then(res, rej); }
+    };
+    return api;
+  }
+
+  return {
+    local: true,
+    exportar() { const d = ler(); const nomes = {}; d.membros.forEach((m) => { nomes[m.id] = m.nome; }); return d.checkins.slice().sort((a, b) => (a.at < b.at ? 1 : -1)).map((c) => ({ quando: new Date(c.at).toLocaleString('pt-BR'), quem: nomes[c.uid] || '', modalidade: modDe(c.mod).nome, minutos: c.min, kcal: c.kcal, inicio: c.ini || '', fim: c.fim || '' })); },
+    auth: {
+      onAuthStateChange(f) { ouvintes.push(f); return { data: { subscription: { unsubscribe() {} } } }; },
+      async getSession() { return { data: { session: sessao() }, error: null }; },
+      async signUp(o) {
+        const d = ler(), email = String(o.email || '').trim().toLowerCase();
+        if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return falha('unable to validate email');
+        if (String(o.password || '').length < 6) return falha('password should be at least 6 characters');
+        if (d.users.some((u) => u.email === email)) return falha('User already registered');
+        const u = { id: uuid(), email: email, hash: await hash(String(o.password)) };
+        d.users.push(u); d.session = u.id; gravar(); avisar('SIGNED_IN');
+        return { data: { session: sessao() }, error: null };
+      },
+      async signInWithPassword(o) {
+        const d = ler(), email = String(o.email || '').trim().toLowerCase(), h = await hash(String(o.password || ''));
+        const u = d.users.find((x) => x.email === email && x.hash === h);
+        if (!u) return falha('Invalid login credentials');
+        d.session = u.id; gravar(); avisar('SIGNED_IN');
+        return { data: { session: sessao() }, error: null };
+      },
+      async signOut() { const d = ler(); d.session = null; gravar(); avisar('SIGNED_OUT'); return { error: null }; }
+    },
+    from: tabela,
+    async rpc(nome, a) {
+      const d = ler(), uid = d.session;
+      if (nome !== 'entrar_no_grupo' || !uid) return falha('permission denied', '42501');
+      const n = String(a.p_nome || '').trim().slice(0, 40);
+      if (!n) return falha('sem_nome');
+      if (String(a.p_codigo || '').trim().toUpperCase() !== String(d.grupo[0].codigo).toUpperCase()) return falha('codigo_invalido');
+      const m = d.membros.find((x) => x.id === uid);
+      if (m) m.nome = n; else d.membros.push({ id: uid, nome: n, criado_em: new Date().toISOString() });
+      if (!d.grupo[0].admin) d.grupo[0].admin = uid;
+      return gravar() ? ok() : falha('O armazenamento do aparelho está cheio.');
+    },
+    storage: {
+      from() {
+        return {
+          async upload(path, blob) { try { await tx('readwrite', (s) => s.put(blob, path)); return ok({ path: path }); } catch (e) { return falha('Não deu para guardar a foto neste aparelho.'); } },
+          async remove(paths) { try { await tx('readwrite', (s) => { let r = null; paths.forEach((p) => { r = s.delete(p); if (objUrls[p]) { URL.revokeObjectURL(objUrls[p]); delete objUrls[p]; } }); return r; }); } catch (e) { /* segue */ } return ok(); },
+          async createSignedUrls(paths) {
+            const out = [];
+            for (const p of paths) {
+              if (!objUrls[p]) { try { const b = await tx('readonly', (s) => s.get(p)); if (b) objUrls[p] = URL.createObjectURL(b); } catch (e) { /* sem foto */ } }
+              out.push({ path: p, signedUrl: objUrls[p] || null });
+            }
+            return ok(out);
+          }
+        };
+      }
+    },
+    channel() { return { on() { return this; }, subscribe() { return this; } }; },
+    removeChannel() {}
+  };
+}
+
+/* ---------- Supabase: conta, dados do grupo e fotos ---------- */
+let carregando = null, deNovo = false, timer = null, canal = null;
+function agendar() { clearTimeout(timer); timer = setTimeout(carregar, 300); }
+async function carregar() {
+  if (!S.sb || !S.uid || !S.membro) return;
+  if (carregando) { deNovo = true; return carregando; }
+  carregando = (async () => {
+    try {
+      const [c, m, g, p] = await Promise.all([
+        S.sb.from('checkins').select('id,uid,mod,min,kcal,foto,at').order('at', { ascending: false }).limit(500),
+        S.sb.from('membros').select('id,nome'),
+        S.sb.from('grupo').select('nome,codigo,admin').eq('id', 1).maybeSingle(),
+        S.sb.from('pesos').select('peso').eq('id', S.uid).maybeSingle()
+      ]);
+      if (c.error || m.error) throw c.error || m.error;
+      S.checkins = (c.data || []).map((x) => ({ id: x.id, uid: String(x.uid || ''), mod: String(x.mod || ''), min: Math.max(0, Math.round(Number(x.min) || 0)), kcal: Math.max(0, Math.round(Number(x.kcal) || 0)), foto: String(x.foto || ''), at: Date.parse(x.at) || 0 })).filter((x) => x.uid && x.at);
+      for (const x of m.data || []) S.nomes[x.id] = x.nome;
+      if (g.data) { S.grupo = String(g.data.nome || '').slice(0, 40); S.codigo = String(g.data.codigo || ''); S.admin = g.data.admin === S.uid; }
+      if (p.data) S.perfil = { peso: Number(p.data.peso) };
+      S.dadosOk = true; S.erroDados = false;
+      render();
+      await assinarFotos();
+    } catch (e) { S.erroDados = true; render(); }
+  })();
+  await carregando; carregando = null;
+  if (deNovo) { deNovo = false; carregar(); }
+}
+async function assinarFotos() {
+  const agora = Date.now();
+  const faltam = Array.from(new Set(S.checkins.slice(0, 40).map((c) => c.foto)))
+    .filter((f) => f && !(S.urls[f] && S.urls[f].ate > agora + 60000) && S.urls[f] !== null);
+  if (!faltam.length) return;
+  const r = await S.sb.storage.from('fotos').createSignedUrls(faltam, VALIDADE_URL);
+  if (r.error) return;
+  for (const it of r.data || []) S.urls[it.path] = it.signedUrl ? { url: it.signedUrl, ate: agora + VALIDADE_URL * 1000 } : null;
+  if (S.view === 'inicio' && fase() === 'app') render();
+}
+function assinarTempoReal() {
+  if (canal) return;
+  canal = S.sb.channel('megagym')
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'checkins' }, agendar)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'membros' }, agendar)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'grupo' }, agendar)
+    .subscribe();
+}
+let ultimoUid;
+async function aoMudarSessao(session) {
+  const uid = session && session.user ? session.user.id : null;
+  if (uid === ultimoUid) return;
+  ultimoUid = uid; S.uid = uid; S.email = session && session.user ? session.user.email || '' : '';
+  S.membro = false; S.admin = false; S.checkins = []; S.dadosOk = false; S.perfil = null; S.urls = {};
+  if (canal) { S.sb.removeChannel(canal); canal = null; }
+  if (uid) {
+    const r = await S.sb.from('membros').select('id,nome').eq('id', uid).maybeSingle();
+    if (r.data) { S.membro = true; S.nomes[uid] = r.data.nome; }
+    else if (r.error) S.erroDados = true;
+  }
+  S.pronto = true; telaAtual = null; render();
+  if (S.membro) { assinarTempoReal(); carregar(); }
+}
+async function sair() { S.loginModo = 'entrar'; try { await S.sb.auth.signOut(); } catch (e) { /* segue */ } }
+async function ligar() {
+  if (MODO_LOCAL) { S.sb = criarLocal(); S.local = true; }
+  else if (!window.supabase || !/^https:\/\/.+/.test(SUPABASE_URL)) { S.semConfig = true; render(); return; }
+  else S.sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
+  S.sb.auth.onAuthStateChange((ev, session) => { setTimeout(() => aoMudarSessao(session), 0); });
+  try { const { data } = await S.sb.auth.getSession(); await aoMudarSessao(data.session); }
+  catch (e) { S.erroInicio = true; render(); }
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') carregar(); });
+
+/* ---------- início ---------- */
+{
+  const hot = window.claude && window.claude.hot;
+  if (hot && hot.snapshot) hot.snapshot(() => ({ view: S.view, draft: S.draft }));
+  const start = (d) => {
+    if (d && d.draft && typeof d.draft === 'object') { for (const k of ['mod', 'modo', 'ini', 'fim', 'dur']) if (k in d.draft) S.draft[k] = d.draft[k]; }
+    const h = location.hash.replace('#', '');
+    S.view = VIEWS.indexOf(h) >= 0 ? h : (d && VIEWS.indexOf(d.view) >= 0 ? d.view : 'inicio');
+    render(); ligar();
+  };
+  if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || {});
+}
+</script>
+</body>
+</html>

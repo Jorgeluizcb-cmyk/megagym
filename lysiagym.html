@@ -6,9 +6,10 @@
 <title>LysiaGym</title>
 <meta name="description" content="Check-in de treino com os amigos: escolha a modalidade, tire a foto na hora e marque o tempo.">
 <meta name="theme-color" content="#101114">
+<meta name="application-name" content="LysiaGym">
 <meta name="apple-mobile-web-app-title" content="LysiaGym">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiBmaWxsPSIjMGI0ZTVlIi8+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNi40IDYuNCkgc2NhbGUoLjgpIj48Y2lyY2xlIGN4PSIzMiIgY3k9IjMyIiByPSIyMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZjRmN2Y4IiBzdHJva2Utd2lkdGg9IjQuNSIgc3Ryb2tlLWRhc2hhcnJheT0iMTA0IDM0LjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxjaXJjbGUgY3g9IjMyIiBjeT0iMzIiIHI9IjkiIGZpbGw9IiMxMmMyZDYiLz48Y2lyY2xlIGN4PSI0Ny41NiIgY3k9IjE2LjQ0IiByPSI0IiBmaWxsPSIjMTJjMmQ2Ii8+PC9nPjwvc3ZnPg==">
-<link rel="apple-touch-icon" href="data:image/png;base64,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">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -243,7 +244,7 @@ dialog.sheet{--s:1;margin:auto auto 0;width:100%;max-width:480px;max-height:82dv
 </div>
 <dialog id="sheet" class="sheet nv" aria-labelledby="sheetTitle">
   <div class="line" style="align-items:center"><h2 id="sheetTitle" style="font-size:17px">Outras modalidades</h2><button class="plain" id="sheetClose" aria-label="Fechar"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
-  <label class="search"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Buscar entre os treinos do Apple Watch" autocomplete="off" aria-label="Buscar modalidade"></label>
+  <label class="search"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Buscar modalidade" autocomplete="off" aria-label="Buscar modalidade"></label>
   <div class="others" id="others"></div>
   <p id="none" hidden style="text-align:center;color:var(--mute);padding:16px 0">Nenhuma modalidade encontrada</p>
 </dialog>
@@ -258,9 +259,7 @@ dialog.sheet{--s:1;margin:auto auto 0;width:100%;max-width:480px;max-height:82dv
   <div class="dur"><button id="minus" aria-label="Menos 5 minutos">−</button><strong id="durTxt"></strong><button id="plus" aria-label="Mais 5 minutos">+</button></div>
   <div class="times"><label>Início<input id="tStart" type="time"></label><label>Fim<input id="tEnd" type="time"></label></div>
   <p class="step-t">4 · CALORIAS</p>
-  <div class="seg" role="group" aria-label="Origem das calorias"><button id="noWatch" aria-pressed="true">Sem relógio</button><button id="withWatch" aria-pressed="false">Com relógio</button></div>
   <div class="kcal" id="kcalEst"><span>Estimativa pelo tempo e modalidade</span><strong id="kcal"></strong></div>
-  <label class="kcal watchIn" id="kcalWatch" hidden><span>Calorias do relógio</span><span class="kin"><input id="kcalInput" type="number" inputmode="numeric" min="1" max="5000" placeholder="0" aria-label="Calorias mostradas no relógio"> kcal</span></label>
   <p class="err" id="ciErro" role="alert"></p>
   <button class="confirm" id="confirm" disabled>Tire a foto para confirmar</button>
 </dialog>
@@ -743,15 +742,15 @@ if (document.fonts && document.fonts.ready) document.fonts.ready.then(ajustar);
 const hmMin = (v) => { const p = String(v || '').split(':'); return (+p[0] || 0) * 60 + (+p[1] || 0); };
 const minHm = (m) => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
 const ck = {
-  min: 45, relogio: false,
+  min: 45,
   abrir() {
     if (!S.draft.mod) return;
     const m = modDe(S.draft.mod);
     $('ciMode').innerHTML = svgP(m.k) + '<span>' + m.nome + '</span><button type="button" id="ciChange">Trocar</button>';
     $('ciChange').onclick = () => $('checkin').close();
     if (S.foto) { URL.revokeObjectURL(S.foto.url); S.foto = null; }
-    S.fotoErro = ''; S.erroEnvio = ''; $('kcalInput').value = '';
-    $('tEnd').value = hm(new Date()); this.tempo(true); this.zona(); this.origem(false);
+    S.fotoErro = ''; S.erroEnvio = ''; 
+    $('tEnd').value = hm(new Date()); this.tempo(true); this.zona(); this.botao();
     $('checkin').showModal();
   },
   tempo(peloFim) {
@@ -766,16 +765,11 @@ const ck = {
     else fill(z, icon(NO_CELULAR ? IC.cam : IC.phone, 30), el('span', { class: 'txt', text: S.fotoOcupada ? 'Conferindo a foto…' : NO_CELULAR ? 'Tirar foto agora' : 'Abra no celular: o check-in exige foto tirada na hora' }));
     $('ciFotoErro').textContent = S.fotoErro;
   },
-  origem(r) {
-    this.relogio = r;
-    $('noWatch').setAttribute('aria-pressed', String(!r)); $('withWatch').setAttribute('aria-pressed', String(r));
-    $('kcalEst').hidden = r; $('kcalWatch').hidden = !r; this.botao();
-  },
-  kcal() { return this.relogio ? Math.round(+$('kcalInput').value || 0) : kcalDe(S.draft.mod, this.min); },
+  kcal() { return kcalDe(S.draft.mod, this.min); },
   botao() {
-    const k = this.kcal(), kOk = !this.relogio || (k > 0 && k <= 5000), b = $('confirm');
-    b.disabled = !S.foto || !kOk || S.enviando;
-    b.textContent = S.enviando ? 'Enviando…' : !S.foto ? 'Tire a foto para confirmar' : kOk ? 'Confirmar check-in' : 'Digite as calorias do relógio';
+    const b = $('confirm');
+    b.disabled = !S.foto || S.enviando;
+    b.textContent = S.enviando ? 'Enviando…' : !S.foto ? 'Tire a foto para confirmar' : 'Confirmar check-in';
     $('ciErro').textContent = S.erroEnvio;
   },
   async enviar() {
@@ -807,9 +801,6 @@ $('minus').onclick = () => { ck.min = Math.max(5, ck.min - 5); ck.tempo(true); }
 $('plus').onclick = () => { ck.min = Math.min(600, ck.min + 5); ck.tempo(true); };
 $('tEnd').onchange = () => { if (!$('tEnd').value) $('tEnd').value = hm(new Date()); ck.tempo(true); };
 $('tStart').onchange = () => { const m = (hmMin($('tEnd').value) - hmMin($('tStart').value) + 1440) % 1440; const ok = $('tStart').value && m >= 5 && m <= 600; if (ok) ck.min = m; ck.tempo(!ok); };
-$('noWatch').onclick = () => ck.origem(false);
-$('withWatch').onclick = () => { ck.origem(true); $('kcalInput').focus(); };
-$('kcalInput').oninput = () => ck.botao();
 $('shot').onclick = abrirCamera;
 $('confirm').onclick = () => ck.enviar();
 

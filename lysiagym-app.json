@@ -1,0 +1,26 @@
+{
+ "id": "/",
+ "name": "LysiaGym",
+ "short_name": "LysiaGym",
+ "description": "Check-in de treino com os amigos",
+ "lang": "pt-BR",
+ "start_url": "/lysiagym.html",
+ "scope": "/",
+ "display": "standalone",
+ "background_color": "#101114",
+ "theme_color": "#101114",
+ "icons": [
+  {
+   "src": "/apple-touch-icon.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "/apple-touch-icon.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

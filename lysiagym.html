@@ -10,6 +10,9 @@
 <meta name="apple-mobile-web-app-title" content="LysiaGym">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiBmaWxsPSIjMGI0ZTVlIi8+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNi40IDYuNCkgc2NhbGUoLjgpIj48Y2lyY2xlIGN4PSIzMiIgY3k9IjMyIiByPSIyMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZjRmN2Y4IiBzdHJva2Utd2lkdGg9IjQuNSIgc3Ryb2tlLWRhc2hhcnJheT0iMTA0IDM0LjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxjaXJjbGUgY3g9IjMyIiBjeT0iMzIiIHI9IjkiIGZpbGw9IiMxMmMyZDYiLz48Y2lyY2xlIGN4PSI0Ny41NiIgY3k9IjE2LjQ0IiByPSI0IiBmaWxsPSIjMTJjMmQ2Ii8+PC9nPjwvc3ZnPg==">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/lysiagym-app.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -234,6 +237,14 @@ dialog.sheet{--s:1;margin:auto auto 0;width:100%;max-width:480px;max-height:82dv
 #app nav{background:none}
 #rkConvite .row{background:none;padding:0;font-size:inherit}#rkConvite .row span{flex:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.nv .inapp{display:flex;align-items:center;gap:14px;margin:10px 0 14px}.nv .inapp img{border-radius:14px;flex:none}
+.nv .inapp strong{display:block;font-size:16px}.nv .inapp span{font-size:13px;color:var(--mute)}
+.nv .passos{display:grid;gap:8px;counter-reset:p}
+.nv .passos li{counter-increment:p;display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;align-items:center;background:var(--chip);border-radius:12px;padding:12px;font-size:14px}
+.nv .passos li::before{content:counter(p);width:28px;height:28px;border-radius:50%;background:var(--lime);color:#101114;font-weight:700;display:grid;place-items:center}
+.nv .passos small{display:block;color:var(--mute);font-size:12px;margin-top:2px}
+.nv .passos svg{width:18px;height:18px;vertical-align:-3px;margin:0 2px}
+.nv .depois{width:100%;min-height:44px;margin-top:4px;border:0;background:none;color:var(--mute);font-weight:600}
 </style>
 </head>
 <body>
@@ -264,6 +275,13 @@ dialog.sheet{--s:1;margin:auto auto 0;width:100%;max-width:480px;max-height:82dv
   <button class="confirm" id="confirm" disabled>Tire a foto para confirmar</button>
 </dialog>
 
+<dialog id="instalar" class="sheet nv" aria-labelledby="inTitle">
+  <div class="line" style="align-items:center"><h2 id="inTitle" style="font-size:17px">Coloque o app na tela de início</h2><button class="plain" id="inClose" aria-label="Fechar"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="inapp"><img src="/apple-touch-icon.png" alt="" width="60" height="60"><div><strong>LysiaGym</strong><span id="inSub"></span></div></div>
+  <ol id="inPassos" class="passos"></ol>
+  <button class="confirm" id="inOk"></button>
+  <button class="depois" id="inDepois">Agora não</button>
+</dialog>
 <input id="camera" type="file" accept="image/*" capture="environment" hidden>
 <input id="fotoPerfil" type="file" accept="image/*" hidden>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
@@ -738,6 +756,46 @@ function ajustar() {
 addEventListener('resize', ajustar);
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(ajustar);
 
+/* ---------- ícone na tela de início ---------- */
+const IPHONE = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const INSTALADO = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+const instalar = {
+  pedido: null, feito: INSTALADO,
+  pode() { return !this.feito && (!!this.pedido || NO_CELULAR); },
+  visto(gravar) {
+    try { if (gravar) localStorage.setItem('lysiagym-instalar', '1'); return localStorage.getItem('lysiagym-instalar') === '1'; } catch (e) { return !!gravar; }
+  },
+  abrir() {
+    const auto = !!this.pedido;
+    $('inSub').textContent = auto ? 'Abre com um toque, sem passar pelo navegador.' : 'São só três passos.';
+    $('inPassos').hidden = auto;
+    $('inPassos').innerHTML = IPHONE
+      ? '<li><div>Toque em <b>Compartilhar</b> <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3.5M8 7.5l4-4 4 4M7 10.5H5.5v10h13v-10H17"/></svg> no Safari<small>Se não aparecer, toque nos três pontinhos ou no menu ao lado do endereço.</small></div></li><li><div>Role e toque em <b>Adicionar à Tela de Início</b></div></li><li><div>Toque em <b>Adicionar</b><small>Depois abra pelo ícone. Ele pode pedir o login mais uma vez.</small></div></li>'
+      : '<li><div>Abra o <b>menu</b> do navegador<small>Costuma ser os três pontinhos.</small></div></li><li><div>Toque em <b>Adicionar à tela inicial</b> ou <b>Instalar app</b></div></li><li><div>Confirme em <b>Adicionar</b></div></li>';
+    $('inOk').textContent = auto ? 'Adicionar agora' : 'Entendi';
+    $('inDepois').hidden = !auto;
+    if (!$('instalar').open) $('instalar').showModal();
+  },
+  async ok() {
+    const p = this.pedido; $('instalar').close();
+    if (!p) return;
+    this.pedido = null; p.prompt();
+    try { const r = await p.userChoice; if (r && r.outcome === 'accepted') this.feito = true; } catch (e) { /* segue */ }
+    render();
+  },
+  // aparece sozinho uma vez, já dentro do grupo, para o código do convite não se perder
+  convidar() {
+    if (!this.pode() || this.visto() || document.querySelector('dialog[open]')) return;
+    this.visto(true); this.abrir();
+  }
+};
+addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); instalar.pedido = e; });
+addEventListener('appinstalled', () => { instalar.feito = true; instalar.pedido = null; });
+$('inOk').onclick = () => instalar.ok();
+$('inClose').onclick = $('inDepois').onclick = () => $('instalar').close();
+$('instalar').addEventListener('click', (e) => { if (e.target === $('instalar')) $('instalar').close(); });
+const botaoInstalar = (estilo) => instalar.pode() ? el('button', { type: 'button', class: 'btn', style: estilo || '', onclick: () => instalar.abrir() }, icon(IC.phone, 18, 2), 'Adicionar à tela de início') : null;
+
 /* ---------- check-in ---------- */
 const hmMin = (v) => { const p = String(v || '').split(':'); return (+p[0] || 0) * 60 + (+p[1] || 0); };
 const minHm = (m) => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
@@ -853,6 +911,7 @@ const perfil = {
   mount(main) {
     fill(main, el('div', { id: 'pf-topo', class: 'stack', style: 'gap:16px' }),
       el('div', { class: 'row', style: 'gap:12px;flex-wrap:wrap' }, el('button', { type: 'button', class: 'btn', onclick: () => $('fotoPerfil').click() }, icon(IC.cam, 18, 2), 'Trocar foto de perfil'), el('span', { class: 'tiny muted', id: 'pf-foto-msg', role: 'status' })),
+      botaoInstalar('align-self:flex-start'),
       el('div', { class: 'stack', style: 'gap:6px' },
         el('label', { class: 'small', style: 'font-weight:600', for: 'pf-peso', text: 'Peso para a estimativa de calorias' }),
         campoPeso('pf-peso', pesoAtual(), { onchange: (e) => this.salvarPeso(e.target.value) }),
@@ -935,7 +994,7 @@ const login = {
         campoTexto('lg-senha', criar ? 'Crie uma senha (mín. 6 caracteres)' : 'Senha', { type: 'password', autocomplete: criar ? 'new-password' : 'current-password', minlength: '6', required: true }),
         S.local ? el('p', { class: 'banner', text: 'Modo teste: a conta, os check-ins e as fotos ficam salvos só neste aparelho.' }) : null,
         el('p', { class: 'small alert', id: 'lg-msg', role: 'alert' }),
-        el('button', { type: 'submit', class: 'btn primary', id: 'lg-btn' }, criar ? 'Criar conta' : 'Entrar')));
+        el('button', { type: 'submit', class: 'btn primary', id: 'lg-btn' }, criar ? 'Criar conta' : 'Entrar'), CONVITE ? null : botaoInstalar()));
   },
   async enviar() {
     const email = $('lg-email').value.trim(), senha = $('lg-senha').value, msg = $('lg-msg'), btn = $('lg-btn');
@@ -979,7 +1038,7 @@ const entrar = {
     await S.sb.from('pesos').upsert({ id: S.uid, peso: p, atualizado_em: new Date().toISOString() });
     if (CONVITE) history.replaceState(null, '', location.pathname + location.hash);
     S.membro = true; S.perfil = { peso: p }; S.nomes[S.uid] = nome;
-    render(); carregar();
+    render(); carregar(); setTimeout(() => instalar.convidar(), 1500);
   }
 };
 
@@ -1214,7 +1273,7 @@ async function aoMudarSessao(session) {
     else if (r.error) S.erroDados = true;
   }
   S.pronto = true; telaAtual = null; render();
-  if (S.membro) { assinarTempoReal(); carregar(); }
+  if (S.membro) { assinarTempoReal(); carregar(); setTimeout(() => { if (fase() === 'app') instalar.convidar(); }, 1500); }
 }
 async function sair() { S.loginModo = 'entrar'; try { await S.sb.auth.signOut(); } catch (e) { /* segue */ } }
 async function ligar() {
